@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- ÍCONE DA ABA (FAVICON) - Um emoji de instrumento musical amigável -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌍</text></svg>">
+    <title>Mapa de Instrumentos do Mundo</title>
+    
+    <!-- Tailwind CSS para estilização moderna e rápida -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fontes do Google para um visual profissional e amigável -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@400..700&display=swap" rel="stylesheet">
+
+    <style>
+        /* CONFIGURAÇÕES DE FONTES AMIGÁVEIS (Ótimas para educação) */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0fdf4; /* Verde bem clarinho e relaxante */
+        }
+        h1, h2, h3 {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* EFEITO DE SUAVE TRANSIÇÃO NO MAPA */
+        .continent-path {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .continent-path:hover {
+            filter: brightness(1.1) drop-shadow(0px 4px 8px rgba(0,0,0,0.2));
+        }
+        .continent-active {
+            filter: brightness(1.2) drop-shadow(0px 0px 12px var(--glow-color)) !important;
+            stroke: #ffffff !important;
+            stroke-width: 3px !important;
+        }
+
+        /* ANIMAÇÃO SIMPLES DE PULSO PARA ATRAIR O CLIQUE */
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        .pulse-card {
+            animation: pulse-slow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
+
+    <!-- CABEÇALHO DO SITE -->
+    <header class="bg-emerald-600 text-white shadow-md py-4 px-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="text-4xl">🎵</span>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-wide">EcoMundo</h1>
+                    <p class="text-xs sm:text-sm text-emerald-100 font-medium">O Mapa dos Instrumentos Musicais</p>
+                </div>
+            </div>
+            
+            <!-- ABAS DE NAVEGAÇÃO DO APLICATIVO -->
+            <div class="flex bg-emerald-700/50 p-1 rounded-full border border-emerald-500/30">
+                <button id="btn-explore" onclick="switchTab('explore')" class="px-5 py-2 rounded-full font-bold text-sm transition-all bg-white text-emerald-800 shadow">
+                    🔍 Explorar Mapa
+                </button>
+                <button id="btn-quiz" onclick="switchTab('quiz')" class="px-5 py-2 rounded-full font-bold text-sm transition-all text-white hover:bg-emerald-600/50">
+                    🏆 Jogo do Som
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 flex-grow flex flex-col gap-6">
+        
+        <!-- INSTRUÇÕES INICIAIS -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-100 flex items-center gap-3">
+            <span class="text-2xl" id="instruction-emoji">🗺️</span>
+            <p class="text-sm sm:text-base font-medium text-slate-600" id="instruction-text">
+                Clique em um dos continentes coloridos no mapa para descobrir um instrumento tradicional daquela região e ouvir seu som mágico!
+            </p>
+        </div>
+
+        <!-- ================= ABA 1: EXPLORADOR (MAPA + INSTRUMENTOS) ================= -->
+        <div id="tab-explore" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- MAPA-MÚNDI INTERATIVO (Área Esquerda - ocupa 7 de 12 colunas no desktop) -->
+            <div class="lg:col-span-7 bg-sky-100 rounded-3xl p-4 sm:p-6 shadow-md border-4 border-sky-200 relative overflow-hidden">
+                <!-- Nuvenzinhas decorativas no fundo do oceano -->
+                <div class="absolute top-4 left-6 text-white/40 text-2xl select-none pointer-events-none">☁️</div>
+                <div class="absolute bottom-12 right-12 text-white/40 text-3xl select-none pointer-events-none">☁️</div>
+                <div class="absolute bottom-4 left-1/4 text-white/30 text-xl select-none pointer-events-none">⛵</div>
+
+                <h3 class="text-sky-800/60 font-bold text-xs uppercase tracking-widest mb-2 select-none">Oceanos da Terra</h3>
+                
+                <!-- MAPA SVG: Cada tag <path> representa um continente desenhado de forma simplificada -->
+                <svg id="world-map" viewBox="0 0 1000 520" class="w-full h-auto drop-shadow-md">
+                    <!-- AMÉRICA DO NORTE (Laranja) -->
+                    <path d="M 60,80 L 150,70 L 220,50 L 280,60 L 300,100 L 250,150 L 320,180 L 250,220 L 180,240 L 210,300 L 150,310 L 100,240 L 90,180 L 50,160 Z" 
+                          fill="#f97316" class="continent-path" style="--glow-color: #f97316;" onclick="selectContinent('na')" id="path-na"/>
+                    
+                    <!-- AMÉRICA DO SUL (Verde) -->
+                    <path d="M 180,315 L 220,310 L 260,330 L 300,360 L 320,400 L 260,490 L 230,500 L 220,450 L 190,400 L 170,350 Z" 
+                          fill="#22c55e" class="continent-path" style="--glow-color: #22c55e;" onclick="selectContinent('sa')" id="path-sa"/>
+                    
+                    <!-- EUROPA (Roxo) -->
+                    <path d="M 400,100 L 480,90 L 540,110 L 530,180 L 480,210 L 420,190 L 410,140 Z" 
+                          fill="#a855f7" class="continent-path" style="--glow-color: #a855f7;" onclick="selectContinent('eu')" id="path-eu"/>
+                    
+                    <!-- ÁFRICA (Amarelo) -->
+                    <path d="M 410,210 L 460,200 L 530,220 L 560,260 L 570,310 L 540,360 L 490,440 L 460,430 L 450,330 L 400,270 Z" 
+                          fill="#eab308" class="continent-path" style="--glow-color: #eab308;" onclick="selectContinent('af')" id="path-af"/>
+                    
+                    <!-- ÁSIA (Vermelho) -->
+                    <path d="M 545,110 L 680,100 L 800,90 L 840,150 L 820,230 L 750,280 L 720,330 L 650,310 L 630,260 L 540,200 L 550,150 Z" 
+                          fill="#ef4444" class="continent-path" style="--glow-color: #ef4444;" onclick="selectContinent('as')" id="path-as"/>
+                    
+                    <!-- OCEANIA (Rosa) -->
+                    <path d="M 750,340 L 820,330 L 860,350 L 890,420 L 800,450 L 740,400 Z" 
+                          fill="#ec4899" class="continent-path" style="--glow-color: #ec4899;" onclick="selectContinent('oc')" id="path-oc"/>
+
+                    <!-- LEGENDAS DOS CONTINENTES NO MAPA (Para facilitar a leitura) -->
+                    <text x="140" y="140" fill="#ffffff" font-family="Fredoka" font-size="16" font-weight="bold" pointer-events="none">América do Norte</text>
+                    <text x="210" y="400" fill="#ffffff" font-family="Fredoka" font-size="16" font-weight="bold" pointer-events="none">América do Sul</text>
+                    <text x="440" y="150" fill="#ffffff" font-family="Fredoka" font-size="16" font-weight="bold" pointer-events="none">Europa</text>
+                    <text x="460" y="300" fill="#ffffff" font-family="Fredoka" font-size="16" font-weight="bold" pointer-events="none">África</text>
+                    <text x="690" y="180" fill="#ffffff" font-family="Fredoka" font-size="16" font-weight="bold" pointer-events="none">Ásia</text>
+                    <text x="780" y="390" fill="#ffffff" font-family="Fredoka" font-size="16" font-weight="bold" pointer-events="none">Oceania</text>
+                </svg>
+
+                <!-- Atalhos rápidos em formato de botões de texto (Ótimo para acessibilidade móvel se o toque falhar no SVG) -->
+                <div class="mt-4 flex flex-wrap gap-2 justify-center">
+                    <button onclick="selectContinent('sa')" class="px-3 py-1 bg-green-500 text-white rounded-full text-xs font-bold hover:bg-green-600 transition">América do Sul 🇧🇷</button>
+                    <button onclick="selectContinent('na')" class="px-3 py-1 bg-orange-500 text-white rounded-full text-xs font-bold hover:bg-orange-600 transition">América do Norte 🇺🇸</button>
+                    <button onclick="selectContinent('eu')" class="px-3 py-1 bg-purple-500 text-white rounded-full text-xs font-bold hover:bg-purple-600 transition">Europa 🇪🇺</button>
+                    <button onclick="selectContinent('af')" class="px-3 py-1 bg-yellow-500 text-slate-800 rounded-full text-xs font-bold hover:bg-yellow-600 transition">África 🇸🇳</button>
+                    <button onclick="selectContinent('as')" class="px-3 py-1 bg-red-500 text-white rounded-full text-xs font-bold hover:bg-red-600 transition">Ásia 🇨🇳</button>
+                    <button onclick="selectContinent('oc')" class="px-3 py-1 bg-pink-500 text-white rounded-full text-xs font-bold hover:bg-pink-600 transition">Oceania 🇦🇺</button>
+                </div>
+            </div>
+
+            <!-- DETALHES DO INSTRUMENTO SELECIONADO (Área Direita - 5 de 12 colunas) -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                
+                <!-- Card Informativo Principal -->
+                <div id="instrument-card" class="bg-white rounded-3xl p-6 shadow-md border-2 border-emerald-100 flex flex-col items-center text-center transition-all duration-300">
+                    
+                    <!-- Estado Inicial (Antes de clicar em qualquer continente) -->
+                    <div id="card-empty-state" class="py-12 flex flex-col items-center gap-4">
+                        <div class="w-24 h-24 rounded-full bg-emerald-50 flex items-center justify-center text-5xl animate-bounce">
+                            🌍
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-700">Escolha um Lugar!</h2>
+                        <p class="text-sm text-slate-500 max-w-xs">
+                            Clique em uma cor do mapa-múndi ou use os botões rápidos para conhecer o instrumento daquela região!
+                        </p>
+                    </div>
+
+                    <!-- Estado Ativo (Após clicar em algum continente) -->
+                    <div id="card-active-state" class="hidden w-full flex flex-col items-center">
+                        <span id="inst-continent" class="px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-3">
+                            Continente
+                        </span>
+                        
+                        <!-- Ilustração em formato de Ícone/Emblema -->
+                        <div id="inst-image-container" class="w-40 h-40 bg-emerald-50 rounded-full flex items-center justify-center mb-4 border-4 border-white shadow-inner relative">
+                            <!-- SVG do Instrumento vai ser injetado aqui dinamicamente -->
+                            <div id="inst-svg-placeholder" class="w-full h-full flex items-center justify-center"></div>
+                        </div>
+
+                        <h2 id="inst-name" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-1">
+                            Nome do Instrumento
+                        </h2>
+                        
+                        <p id="inst-origin" class="text-xs text-slate-500 font-semibold mb-4">
+                            📍 Origem do Instrumento
+                        </p>
+
+                        <!-- Botão Gigante de Ouvir Som -->
+                        <button id="btn-play-sound" class="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl font-bold text-lg shadow-md hover:shadow-lg active:scale-95 transition-all flex items-center justify-center gap-3 mb-6">
+                            <span class="text-2xl">🔊</span> Ouvir Som do Instrumento
+                        </button>
+
+                        <div class="w-full text-left bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                            <h4 class="font-bold text-sm text-slate-700 mb-1">Sobre este instrumento:</h4>
+                            <p id="inst-desc" class="text-sm text-slate-600 leading-relaxed">
+                                Descrição completa.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Curiosidade Geral Extra -->
+                <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 flex gap-3 items-start">
+                    <span class="text-xl">💡</span>
+                    <div>
+                        <h4 class="font-bold text-amber-900 text-sm">Dica Pedagógica!</h4>
+                        <p class="text-xs text-amber-800">
+                            Estimule seus alunos a imitarem com a voz ou o corpo o som que ouvirem. Como é a vibração? É um instrumento de sopro, cordas ou percussão?
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ================= ABA 2: JOGO DO SOM (GAMIFICAÇÃO) ================= -->
+        <div id="tab-quiz" class="hidden bg-white rounded-3xl p-6 shadow-md border-2 border-emerald-100 max-w-2xl mx-auto w-full flex flex-col items-center">
+            <div class="text-center mb-6">
+                <span class="text-5xl">🏆</span>
+                <h2 class="text-3xl font-extrabold text-slate-800 mt-2">Jogo do Som Misterioso!</h2>
+                <p class="text-slate-500 text-sm mt-1">Escute o som misterioso e adivinhe qual é o instrumento correto!</p>
+            </div>
+
+            <!-- Painel de Pontuação -->
+            <div class="flex gap-6 mb-6 text-sm font-bold bg-slate-50 px-6 py-2 rounded-full border border-slate-100">
+                <div class="text-emerald-600">Acertos: <span id="quiz-score">0</span></div>
+                <div class="text-slate-400">|</div>
+                <div class="text-red-500">Erros: <span id="quiz-mistakes">0</span></div>
+            </div>
+
+            <!-- Área de reprodução do som misterioso -->
+            <div class="w-full bg-emerald-50 rounded-2xl p-6 flex flex-col items-center gap-4 border border-emerald-100 mb-6">
+                <div class="w-16 h-16 bg-emerald-500 text-white rounded-full flex items-center justify-center text-2xl font-bold animate-pulse">
+                    ❓
+                </div>
+                <button id="btn-quiz-play" onclick="playQuizSound()" class="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold text-md shadow active:scale-95 transition-all flex items-center gap-2">
+                    🔊 Tocar Som Misterioso
+                </button>
+            </div>
+
+            <!-- Opções de resposta em formato de Botões Grandes -->
+            <div id="quiz-options" class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                <!-- Botões de alternativas serão injetados dinamicamente via JS -->
+            </div>
+
+            <!-- Feedback de Resposta (Acertou / Errou) -->
+            <div id="quiz-feedback" class="hidden w-full text-center p-4 rounded-xl font-bold mb-4">
+                Feedback aqui
+            </div>
+
+            <!-- Próxima Pergunta -->
+            <button id="btn-quiz-next" onclick="setupNewQuizQuestion()" class="hidden px-6 py-3 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold transition">
+                Próximo Instrumento ➡️
+            </button>
+        </div>
+
+    </main>
+
+    <!-- RODAPÉ DA PÁGINA -->
+    <footer class="bg-slate-800 text-slate-400 py-6 px-4 mt-8 border-t border-slate-700 text-center text-sm">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p>© 2026 EcoMundo. Feito com amor para a educação musical de todo o Brasil. 🇧🇷</p>
+            <p class="text-xs bg-slate-700 px-3 py-1 rounded text-slate-300 font-mono">Nenhum áudio externo é necessário!</p>
+        </div>
+    </footer>
+
+    <!-- ================= SCRIPT JAVASCRIPT (LÓGICA E SINTETIZADORES DE ÁUDIO) ================= -->
+    <script>
+        // BANCO DE DADOS DOS INSTRUMENTOS DO MAPA (Simples de entender e editar!)
+        const instruments = {
+            sa: {
+                name: "Berimbau",
+                continent: "América do Sul",
+                origin: "Tradicional do Brasil (com raízes africanas)",
+                color: "bg-green-100 text-green-700 border-green-200",
+                desc: "Instrumento de corda percutida levado para o Brasil pelos escravizados angolanos. Tornou-se o coração da Capoeira. Consiste em uma vara de madeira (verga), um arame tensionado e uma cabaça que funciona como caixa de ressonância.",
+                // Desenhamos uma imagem simplificada em formato SVG para carregar rápido
+                svg: `<svg viewBox="0 0 100 100" class="w-24 h-24">
+                        <path d="M 50,10 Q 75,50 50,90" fill="none" stroke="#854d0e" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M 48,12 L 48,88" fill="none" stroke="#64748b" stroke-width="1.5"/>
+                        <circle cx="58" cy="70" r="12" fill="#d97706" stroke="#b45309" stroke-width="2"/>
+                        <rect x="52" y="66" width="12" height="4" fill="#78350f"/>
+                        <path d="M 40,55 L 60,55" stroke="#451a03" stroke-width="4"/>
+                      </svg>`,
+                // Função sintetizadora de som para simular o som metálico e de cabaça do Berimbau
+                play: (ctx) => {
+                    // Nota fundamental baixa com zumbido metálico
+                    playTone(ctx, 146.83, 0.4, 0.05, 0.1, "triangle"); // Ré (D3)
+                    // Som agudo de batida de moeda (chiado de pedra)
+                    playTone(ctx, 800, 0.05, 0.01, 0.01, "sine");
+                    // O som harmônico secundário
+                    setTimeout(() => {
+                        playTone(ctx, 220, 0.3, 0.02, 0.08, "triangle"); // Lá (A3)
+                    }, 250);
+                }
+            },
+            na: {
+                name: "Flauta de Pã",
+                continent: "América do Norte",
+                origin: "Comum entre povos nativos americanos",
+                color: "bg-orange-100 text-orange-700 border-orange-200",
+                desc: "Instrumento de sopro baseado no princípio do tubo fechado, consistindo em múltiplos tubos de comprimentos diferentes amarrados juntos. É amplamente utilizado na música folclórica nativa americana, produzindo um som etéreo e soprado.",
+                svg: `<svg viewBox="0 0 100 100" class="w-24 h-24">
+                        <rect x="25" y="25" width="8" height="50" rx="3" fill="#b45309"/>
+                        <rect x="35" y="30" width="8" height="45" rx="3" fill="#b45309"/>
+                        <rect x="45" y="35" width="8" height="40" rx="3" fill="#b45309"/>
+                        <rect x="55" y="40" width="8" height="35" rx="3" fill="#b45309"/>
+                        <rect x="65" y="45" width="8" height="30" rx="3" fill="#b45309"/>
+                        <rect x="20" y="35" width="60" height="6" rx="2" fill="#d97706" opacity="0.9"/>
+                        <rect x="20" y="55" width="60" height="6" rx="2" fill="#d97706" opacity="0.9"/>
+                      </svg>`,
+                play: (ctx) => {
+                    // Arpejo de flauta de pã (vários sopros suaves)
+                    const notes = [440, 554, 659, 880]; // Lá, Dó#, Mi, Lá de novo
+                    notes.forEach((freq, idx) => {
+                        setTimeout(() => {
+                            // Criando som de sopro usando onda senoidal pura e ataque lento
+                            playTone(ctx, freq, 0.6, 0.1, 0.3, "sine", 0.3);
+                        }, idx * 150);
+                    });
+                }
+            },
+            eu: {
+                name: "Harpa Céltica",
+                continent: "Europa",
+                origin: "Símbolo tradicional da Irlanda e Escócia",
+                color: "bg-purple-100 text-purple-700 border-purple-200",
+                desc: "Instrumento de cordas dedilhadas triangular, tradicional nos países de herança gaélica. Produz um som cristalino e ressonante. Historicamente, os harpistas tinham grande prestígio na corte dos reis célticos.",
+                svg: `<svg viewBox="0 0 100 100" class="w-24 h-24">
+                        <path d="M 30,15 C 50,15 70,30 75,75 L 30,80 Z" fill="none" stroke="#d97706" stroke-width="5" stroke-linejoin="round"/>
+                        <path d="M 30,15 L 30,80" fill="none" stroke="#b45309" stroke-width="7"/>
+                        <!-- Cordas -->
+                        <line x1="35" y1="20" x2="35" y2="79" stroke="#94a3b8" stroke-width="1.5"/>
+                        <line x1="43" y1="24" x2="43" y2="78" stroke="#ef4444" stroke-width="1.5"/> <!-- Corda Vermelha decorativa -->
+                        <line x1="51" y1="28" x2="51" y2="77" stroke="#94a3b8" stroke-width="1.5"/>
+                        <line x1="59" y1="35" x2="59" y2="76" stroke="#3b82f6" stroke-width="1.5"/> <!-- Corda Azul decorativa -->
+                        <line x1="67" y1="44" x2="67" y2="75" stroke="#94a3b8" stroke-width="1.5"/>
+                      </svg>`,
+                play: (ctx) => {
+                    // Arpejo clássico de harpa (dedilhado elegante de cima a baixo)
+                    const harpNotes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99]; // Acorde de Dó Maior
+                    harpNotes.forEach((freq, idx) => {
+                        setTimeout(() => {
+                            // Som platinado e doce (senoidal combinada com triângulo)
+                            playTone(ctx, freq, 0.4, 0.01, 0.8, "triangle", 0.2);
+                        }, idx * 100);
+                    });
+                }
+            },
+            af: {
+                name: "Djembe",
+                continent: "África",
+                origin: "Originário da África Ocidental",
+                color: "bg-yellow-100 text-yellow-800 border-yellow-200",
+                desc: "O djembe é um dos tambores mais conhecidos da África. Esculpido em uma única peça de madeira e coberto com pele de cabra. É tocado apenas com as mãos vazias, produzindo uma gama incrível de sons, desde graves profundos até estalos agudos.",
+                svg: `<svg viewBox="0 0 100 100" class="w-24 h-24">
+                        <path d="M 30,25 C 30,10 70,10 70,25 C 70,35 60,45 60,55 L 60,80 C 60,85 40,85 40,80 L 40,55 C 40,45 30,35 30,25 Z" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+                        <ellipse cx="50" cy="22" rx="20" ry="6" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                        <!-- Cordas de tensão do tambor -->
+                        <path d="M 32,27 L 41,55 M 68,27 L 59,55 M 40,28 L 47,55 M 60,28 L 53,55" stroke="#eab308" stroke-width="1.5"/>
+                      </svg>`,
+                play: (ctx) => {
+                    // Ritmo de percussão tradicional (Batida Grave seguida de duas Agudas)
+                    // 1. Batida Grave (Bass)
+                    playTone(ctx, 80, 0.8, 0.005, 0.25, "sine");
+                    
+                    // 2. Batida Seca de Borda (Slap)
+                    setTimeout(() => {
+                        playTone(ctx, 350, 0.5, 0.001, 0.05, "triangle");
+                    }, 200);
+
+                    // 3. Segunda Batida de Borda (Slap)
+                    setTimeout(() => {
+                        playTone(ctx, 350, 0.5, 0.001, 0.05, "triangle");
+                    }, 400);
+                }
+            },
+            as: {
+                name: "Guzheng",
+                continent: "Ásia",
+                origin: "Instrumento milenar da China",
+                color: "bg-red-100 text-red-700 border-red-200",
+                desc: "Uma citra tradicional chinesa com mais de 2.500 anos de história. Possui uma grande caixa de ressonância de madeira plana com cerca de 21 cordas móveis afinadas em escala pentatônica, famosa pelo efeito sonoro ondulante parecido com água correndo.",
+                svg: `<svg viewBox="0 0 100 100" class="w-24 h-24">
+                        <rect x="15" y="40" width="70" height="20" rx="3" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+                        <line x1="20" y1="45" x2="80" y2="45" stroke="#f1f5f9" stroke-width="1"/>
+                        <line x1="20" y1="48" x2="80" y2="48" stroke="#ca8a04" stroke-width="1"/>
+                        <line x1="20" y1="51" x2="80" y2="51" stroke="#3b82f6" stroke-width="1"/>
+                        <line x1="20" y1="54" x2="80" y2="54" stroke="#f1f5f9" stroke-width="1"/>
+                        <!-- Cavaletes das cordas -->
+                        <polygon points="40,43 43,49 37,49" fill="#1e293b"/>
+                        <polygon points="48,46 51,52 45,52" fill="#1e293b"/>
+                        <polygon points="56,49 59,55 53,55" fill="#1e293b"/>
+                      </svg>`,
+                play: (ctx) => {
+                    // Tradicional glissando de escala pentatônica chinesa (Lindo de ouvir!)
+                    const pentatonic = [329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00]; 
+                    pentatonic.forEach((freq, idx) => {
+                        setTimeout(() => {
+                            // Timbre metálico característico das cordas de metal do Guzheng
+                            playTone(ctx, freq, 0.4, 0.01, 0.6, "sine", 0.4);
+                        }, idx * 70);
+                    });
+                }
+            },
+            oc: {
+                name: "Didgeridoo",
+                continent: "Oceania",
+                origin: "Desenvolvido por povos Aborígenes australianos",
+                color: "bg-pink-100 text-pink-700 border-pink-200",
+                desc: "Instrumento de sopro extremamente antigo criado a partir de galhos de eucalipto vazados naturalmente por cupins. Caracteriza-se por seu som de drone (um zumbido contínuo baixo e vibrante).",
+                svg: `<svg viewBox="0 0 100 100" class="w-24 h-24">
+                        <polygon points="15,75 80,30 85,38 20,83" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+                        <!-- Pinturas tribais tradicionais pontilhadas -->
+                        <circle cx="35" cy="62" r="3" fill="#facc15"/>
+                        <circle cx="45" cy="55" r="3" fill="#ef4444"/>
+                        <circle cx="55" cy="48" r="3" fill="#f8fafc"/>
+                        <circle cx="65" cy="41" r="3" fill="#facc15"/>
+                      </svg>`,
+                play: (ctx) => {
+                    // Simulação do som de drone de baixa frequência e vibrante (Didgeridoo)
+                    // Usamos uma onda dente-de-serra filtrada para um som mais rouco e encorpado
+                    const osc = ctx.createOscillator();
+                    const filter = ctx.createBiquadFilter();
+                    const gain = ctx.createGain();
+
+                    osc.type = "sawtooth";
+                    osc.frequency.setValueAtTime(65, ctx.currentTime); // Dó muito grave (C2)
+                    
+                    // Modulação rápida de frequência para criar o "tremor/vibração" característico
+                    osc.frequency.linearRampToValueAtTime(70, ctx.currentTime + 0.5);
+                    osc.frequency.linearRampToValueAtTime(60, ctx.currentTime + 1.0);
+                    osc.frequency.linearRampToValueAtTime(65, ctx.currentTime + 1.5);
+
+                    // Filtro passa-baixa para suavizar a dente-de-serra
+                    filter.type = "lowpass";
+                    filter.frequency.setValueAtTime(150, ctx.currentTime);
+
+                    gain.gain.setValueAtTime(0.6, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.8);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.start();
+                    osc.stop(ctx.currentTime + 1.8);
+                }
+            }
+        };
+
+        // VARIÁVEIS DE SISTEMA DE ÁUDIO E JOGO
+        let audioCtx = null;
+        let selectedContinentId = null;
+        let activeTab = 'explore';
+        
+        // Estado do Jogo (Quiz)
+        let quizCurrentAnswer = null;
+        let quizScore = 0;
+        let quizMistakes = 0;
+
+        // INICIALIZADOR SEGURO DE CONTEXTO DE ÁUDIO
+        function getAudioContext() {
+            // Em navegadores modernos, o áudio só pode iniciar após clique do usuário (regra de segurança)
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            // Garante que o áudio não está em repouso
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        // GERADOR UNIVERSAL DE SENS DE SÍNTESE (Facilmente modificável!)
+        // Cria notas limpas configurando ataque, decaimento e tipo de onda
+        function playTone(ctx, freq, volume = 0.5, attack = 0.02, decay = 0.5, type = "sine", ringMod = 0) {
+            const osc = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+            
+            osc.type = type;
+            osc.frequency.value = freq;
+
+            // Se quisermos um toque metálico duplo (tipo sino ou corda presa)
+            if (ringMod > 0) {
+                const ringOsc = ctx.createOscillator();
+                const ringGain = ctx.createGain();
+                ringOsc.frequency.value = freq * 1.5; // Harmônico
+                ringOsc.connect(ringGain);
+                ringGain.connect(gainNode.gain); // Modula o volume diretamente
+                ringOsc.start();
+                ringOsc.stop(ctx.currentTime + attack + decay);
+            }
+
+            // Envelope do som (Suaviza o início e diminui gradualmente no fim)
+            gainNode.gain.setValueAtTime(0, ctx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(volume, ctx.currentTime + attack);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + attack + decay);
+
+            osc.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            
+            osc.start();
+            osc.stop(ctx.currentTime + attack + decay);
+        }
+
+        // CLIQUE NO CONTINENTE (MAPA OU BOTÕES RÁPIDOS)
+        function selectContinent(continentId) {
+            // Remove a seleção visual do continente antigo
+            if (selectedContinentId) {
+                const oldPath = document.getElementById(`path-${selectedContinentId}`);
+                if (oldPath) oldPath.classList.remove('continent-active');
+            }
+
+            selectedContinentId = continentId;
+            const data = instruments[continentId];
+
+            if (data) {
+                // Adiciona realce visual no mapa
+                const newPath = document.getElementById(`path-${continentId}`);
+                if (newPath) newPath.classList.add('continent-active');
+
+                // Alterna os estados visuais dos cartões de detalhes
+                document.getElementById('card-empty-state').classList.add('hidden');
+                document.getElementById('card-active-state').classList.remove('hidden');
+
+                // Atualiza textos do card
+                document.getElementById('inst-continent').innerText = data.continent;
+                document.getElementById('inst-name').innerText = data.name;
+                document.getElementById('inst-origin').innerText = `📍 ${data.origin}`;
+                document.getElementById('inst-desc').innerText = data.desc;
+
+                // Troca a cor da etiqueta de continente de acordo com o design selecionado
+                const continentBadge = document.getElementById('inst-continent');
+                continentBadge.className = `px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-3 ${data.color}`;
+
+                // Injeta a ilustração SVG personalizada
+                document.getElementById('inst-svg-placeholder').innerHTML = data.svg;
+
+                // Configura o clique do botão de tocar som
+                const btnSound = document.getElementById('btn-play-sound');
+                btnSound.onclick = () => {
+                    const ctx = getAudioContext();
+                    data.play(ctx);
+                };
+
+                // Atualiza o painel de instrução rápida do topo
+                document.getElementById('instruction-emoji').innerText = '💡';
+                document.getElementById('instruction-text').innerHTML = `Você selecionou o(a) <strong>${data.name}</strong> da ${data.continent}! Clique no botão verde abaixo para ouvir seu timbre acústico.`;
+
+                // Toca automaticamente para maior feedback interativo do aluno
+                const ctx = getAudioContext();
+                data.play(ctx);
+            }
+        }
+
+        // CHAVEADOR DE ABAS (MAPA VS JOGO)
+        function switchTab(tabName) {
+            activeTab = tabName;
+            
+            const btnExplore = document.getElementById('btn-explore');
+            const btnQuiz = document.getElementById('btn-quiz');
+            const panelExplore = document.getElementById('tab-explore');
+            const panelQuiz = document.getElementById('tab-quiz');
+            const instructionEmoji = document.getElementById('instruction-emoji');
+            const instructionText = document.getElementById('instruction-text');
+
+            if (tabName === 'explore') {
+                // Ativa aba Explorar
+                btnExplore.className = "px-5 py-2 rounded-full font-bold text-sm transition-all bg-white text-emerald-800 shadow";
+                btnQuiz.className = "px-5 py-2 rounded-full font-bold text-sm transition-all text-white hover:bg-emerald-600/50";
+                
+                panelExplore.classList.remove('hidden');
+                panelQuiz.classList.add('hidden');
+
+                instructionEmoji.innerText = '🗺️';
+                instructionText.innerText = "Clique em um dos continentes coloridos no mapa para descobrir um instrumento tradicional daquela região e ouvir seu som mágico!";
+            } else {
+                // Ativa aba Jogo (Quiz)
+                btnQuiz.className = "px-5 py-2 rounded-full font-bold text-sm transition-all bg-white text-emerald-800 shadow";
+                btnExplore.className = "px-5 py-2 rounded-full font-bold text-sm transition-all text-white hover:bg-emerald-600/50";
+
+                panelExplore.classList.add('hidden');
+                panelQuiz.classList.remove('hidden');
+
+                instructionEmoji.innerText = '🏆';
+                instructionText.innerText = "Divirta-se jogando! Teste o ouvido musical dos seus alunos tentando reconhecer os instrumentos apenas pelo timbre.";
+                
+                setupNewQuizQuestion();
+            }
+        }
+
+        // ================= LÓGICA DO JOGO DO SOM =================
+
+        // Prepara uma nova rodada do jogo
+        function setupNewQuizQuestion() {
+            // Esconde botão de próximo e feedbacks anteriores
+            document.getElementById('btn-quiz-next').classList.add('hidden');
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.className = "hidden w-full text-center p-4 rounded-xl font-bold mb-4";
+
+            // Sorteia um instrumento correto
+            const keys = Object.keys(instruments);
+            const correctKey = keys[Math.floor(Math.random() * keys.length)];
+            quizCurrentAnswer = correctKey;
+
+            // Gera as alternativas (Sempre inclui a certa + outras aleatórias sem duplicados)
+            const options = [correctKey];
+            while (options.length < 4) {
+                const randomKey = keys[Math.floor(Math.random() * keys.length)];
+                if (!options.includes(randomKey)) {
+                    options.push(randomKey);
+                }
+            }
+
+            // Embaralha as alternativas para não ficar sempre na primeira posição
+            options.sort(() => Math.random() - 0.5);
+
+            // Cria e insere os botões de opções de resposta na interface
+            const containerOptions = document.getElementById('quiz-options');
+            containerOptions.innerHTML = ''; // Limpa botões antigos
+
+            options.forEach(key => {
+                const inst = instruments[key];
+                const btn = document.createElement('button');
+                btn.className = "p-4 bg-slate-50 hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-300 rounded-2xl font-bold text-base transition-all text-slate-700 flex items-center justify-center gap-2";
+                btn.innerHTML = `<span class="text-xl">🎶</span> ${inst.name} (${inst.continent})`;
+                btn.onclick = () => checkQuizAnswer(key, btn);
+                containerOptions.appendChild(btn);
+            });
+
+            // Toca automaticamente o som misterioso ao iniciar o turno!
+            setTimeout(() => {
+                playQuizSound();
+            }, 300);
+        }
+
+        // Executa o som do instrumento misterioso da pergunta atual
+        function playQuizSound() {
+            if (quizCurrentAnswer) {
+                const ctx = getAudioContext();
+                instruments[quizCurrentAnswer].play(ctx);
+            }
+        }
+
+        // Verifica se a resposta clicada pelo aluno está correta
+        function checkQuizAnswer(chosenKey, clickedButton) {
+            const feedback = document.getElementById('quiz-feedback');
+            const optionsContainer = document.getElementById('quiz-options');
+            const buttons = optionsContainer.getElementsByTagName('button');
+
+            // Desativa todos os botões de resposta após escolher um (evita cliques múltiplos)
+            for (let btn of buttons) {
+                btn.disabled = true;
+                btn.classList.add('opacity-60');
+            }
+
+            if (chosenKey === quizCurrentAnswer) {
+                // ACERTOU!
+                quizScore++;
+                document.getElementById('quiz-score').innerText = quizScore;
+                
+                clickedButton.classList.remove('opacity-60');
+                clickedButton.classList.add('border-green-500', 'bg-green-100', 'text-green-800', 'scale-105');
+
+                feedback.innerHTML = `🎉 Excelente Ouvido! Você acertou! O som era do(a) <strong>${instruments[quizCurrentAnswer].name}</strong>.`;
+                feedback.className = "block w-full text-center p-4 rounded-xl font-bold mb-4 bg-green-100 text-green-800 border-2 border-green-200";
+            } else {
+                // ERROU!
+                quizMistakes++;
+                document.getElementById('quiz-mistakes').innerText = quizMistakes;
+
+                clickedButton.classList.remove('opacity-60');
+                clickedButton.classList.add('border-red-500', 'bg-red-100', 'text-red-800');
+
+                // Destaca também o correto em verde para mostrar a resposta
+                for (let btn of buttons) {
+                    if (btn.innerText.includes(instruments[quizCurrentAnswer].name)) {
+                        btn.classList.remove('opacity-60');
+                        btn.classList.add('border-green-500', 'bg-green-100', 'text-green-800');
+                    }
+                }
+
+                feedback.innerHTML = `😢 Quase lá! O som correto era do(a) <strong>${instruments[quizCurrentAnswer].name}</strong>. Continue praticando!`;
+                feedback.className = "block w-full text-center p-4 rounded-xl font-bold mb-4 bg-red-100 text-red-800 border-2 border-red-200";
+            }
+
+            // Exibe o botão de próxima rodada
+            document.getElementById('btn-quiz-next').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
